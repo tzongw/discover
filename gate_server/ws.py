@@ -80,7 +80,7 @@ class Client:
         if options.http_port:
             self.ws.handler.socket.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         gevent.spawn(self._writer)
-        while message := self.ws.receive():
+        while (message := self.ws.receive()) is not None:
             addr = shared.user_service.address(hint=self.conn_id)
             with shared.user_service.client(addr) as client:
                 if isinstance(message, str):
