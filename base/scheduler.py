@@ -12,7 +12,7 @@ from .executor import Executor
 
 
 class Handle:
-    __slots__ = ['when', 'callback']
+    __slots__ = ('when', 'callback')
 
     def __init__(self, callback: Callable, when):
         assert callback is not None
@@ -38,7 +38,7 @@ class Handle:
 
 
 class Proxy:
-    __slots__ = ['_handle']
+    __slots__ = ('_handle',)
 
     def __init__(self, handle: Handle):
         self._handle = handle

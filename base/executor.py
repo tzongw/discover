@@ -11,7 +11,7 @@ from .utils import func_desc
 
 
 class _WorkItem:
-    __slots__ = ['future', 'fn', 'args', 'kwargs']
+    __slots__ = ('future', 'fn', 'args', 'kwargs')
 
     def __init__(self, fut: Future, fn, args, kwargs):
         self.future = fut

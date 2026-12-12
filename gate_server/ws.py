@@ -48,7 +48,7 @@ WebSocket.handle_ping = handle_ping
 
 
 class Client:
-    __slots__ = ['conn_id', 'context', 'ws', 'messages', 'groups', 'step', 'stopping']
+    __slots__ = ('conn_id', 'context', 'ws', 'messages', 'groups', 'step', 'stopping')
     PONG_MESSAGE = object()
     MAX_SEND_COUNT = 1024
 

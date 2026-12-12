@@ -434,6 +434,8 @@ V = TypeVar('V')
 
 
 class ShardingDict(Generic[K, V]):
+    __slots__ = ('_shards', '_dicts', '_sharded')
+
     def __init__(self, shards):
         self._shards = shards
         self._dicts = [{}]
@@ -504,6 +506,8 @@ E = TypeVar('E')
 
 
 class ShardingSet(Generic[E]):
+    __slots__ = ('_shards', '_sets', '_sharded')
+
     def __init__(self, shards):
         self._shards = shards
         self._sets = [set()]
