@@ -123,7 +123,7 @@ class Client:
 
 
 clients = ShardingDict[str, Client](shards=128)
-groups = defaultdict(lambda: ShardingSet(shards=32))  # type: dict[str, ShardingSet[Client]]
+groups = defaultdict(lambda: ShardingSet(shards=31))  # type: dict[str, ShardingSet[Client]]
 
 
 def remove_from_group(client: Client, group):
