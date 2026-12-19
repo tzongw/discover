@@ -14,6 +14,7 @@ from sqlalchemy import Column, Index
 from sqlalchemy import String, DateTime
 from sqlalchemy import create_engine
 from sqlalchemy import event
+from sqlalchemy.sql.selectable import Select
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, Session
 import const
@@ -43,7 +44,7 @@ class CommitSession(Session):
             for f in self._defers:
                 executor.submit(f)
         self._defers.clear()
-        return super().__exit__(exc_type, exc_val, exc_tb)
+        super().__exit__(exc_type, exc_val, exc_tb)
 
 
 class SessionMaker(sessionmaker):
@@ -51,9 +52,16 @@ class SessionMaker(sessionmaker):
     def transaction(self, readonly=False) -> ContextManager[CommitSession]:
         with self() as session, session.begin(), switch_tracer:
             session.connection().exec_driver_sql('BEGIN' if readonly else 'BEGIN IMMEDIATE')
+            if readonly:
+                def execute(statement, *args, **kwargs):
+                    if not isinstance(statement, Select):
+                        raise RuntimeError('transaction is readonly')
+                    return CommitSession.execute(session, statement, *args, **kwargs)
+
+                session.execute = execute
             yield session
             if readonly:
-                assert not session.new and not session.dirty and not session.deleted, 'transaction modified'
+                assert not session.new and not session.dirty and not session.deleted, 'transaction is readonly'
             else:
                 assert not switch_tracer.is_switched(), 'greenlet switched in transaction'
 
